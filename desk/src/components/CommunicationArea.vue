@@ -1,9 +1,9 @@
 <template>
-  <div class="comm-area">
+  <div class="flex flex-col comm-area">
     <div
       class="flex justify-between gap-3 border-t px-6 md:px-10 py-4 md:py-2.5"
     >
-      <div class="flex gap-1.5 items-center">
+      <div class="flex gap-1.5">
         <Button
           ref="sendEmailRef"
           variant="ghost"
@@ -25,7 +25,6 @@
             <CommentIcon class="h-4" />
           </template>
         </Button>
-        <TypingIndicator :ticketId="ticketId" />
       </div>
     </div>
     <div
@@ -39,9 +38,9 @@
         :label="
           isMobileView ? 'Send' : isMac ? 'Send (⌘ + ⏎)' : 'Send (Ctrl + ⏎)'
         "
+        v-model="doc"
         v-model:content="content"
         placeholder="Hi John, we are looking into this issue."
-        :ticketId="ticketId"
         :to-emails="toEmails"
         :cc-emails="ccEmails"
         :bcc-emails="bccEmails"
@@ -72,7 +71,7 @@
             ? 'Comment (⌘ + ⏎)'
             : 'Comment (Ctrl + ⏎)'
         "
-        :ticketId="ticketId"
+        v-model="doc"
         :editable="showCommentBox"
         :doctype="doctype"
         placeholder="@John could you please look into this?"
@@ -93,7 +92,7 @@
 </template>
 
 <script setup lang="ts">
-import { CommentTextEditor, EmailEditor, TypingIndicator } from "@/components";
+import { CommentTextEditor, EmailEditor } from "@/components";
 import { CommentIcon, EmailIcon } from "@/components/icons/";
 import { useDevice } from "@/composables";
 import { useScreenSize } from "@/composables/screen";
@@ -102,10 +101,10 @@ import { ref, watch } from "vue";
 
 const emit = defineEmits(["update"]);
 const content = defineModel("content");
+const doc = defineModel();
 const { isMac } = useDevice();
 const { isMobileView } = useScreenSize();
-let doc = defineModel();
-// let doc = inject(TicketSymbol)?.value.doc
+
 const emailEditorRef = ref(null);
 const commentTextEditorRef = ref(null);
 
@@ -149,10 +148,6 @@ const props = defineProps({
   doctype: {
     type: String,
     default: "HD Ticket",
-  },
-  ticketId: {
-    type: String,
-    default: null,
   },
   toEmails: {
     type: Array,
@@ -199,5 +194,8 @@ defineExpose({
   .comm-area {
     width: 100vw;
   }
+}
+.comm-area {
+  width: 100%;
 }
 </style>

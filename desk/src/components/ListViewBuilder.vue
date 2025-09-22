@@ -137,7 +137,6 @@ import { View, ViewType } from "@/types";
 import { formatTimeShort, getIcon } from "@/utils";
 import { useStorage } from "@vueuse/core";
 
-import { useTicketStatusStore } from "@/stores/ticketStatus";
 import {
   call,
   createResource,
@@ -199,7 +198,6 @@ const route = useRoute();
 const router = useRouter();
 const { isManager } = useAuthStore();
 const { $dialog } = globalStore();
-const { getStatus } = useTicketStatusStore();
 
 const listSelections = ref(new Set());
 const defaultOptions = reactive({
@@ -302,6 +300,16 @@ const list = createResource({
       handleFetchFromField(column);
       handleColumnConfig(column);
     });
+    if (options.value.doctype === "HD Ticket") {
+      data.data.forEach((row) => {
+        if (
+          defaultParams.show_customer_portal_fields &&
+          row.status === "Replied"
+        ) {
+          row.status = "Awaiting Response";
+        }
+      });
+    }
     return data;
   },
   onSuccess: (data) => {
@@ -487,9 +495,8 @@ function handleFieldClick(e: MouseEvent, column, row, item) {
   }
   e.stopPropagation();
   e.preventDefault();
-
-  if (column.label == "Status" && options.value.doctype === "HD Ticket") {
-    item = getStatus(item)?.label_agent;
+  if (item == "Awaiting Response") {
+    item = "Replied";
   }
 
   if (column.type === "MultipleAvatar") {

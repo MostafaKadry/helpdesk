@@ -60,15 +60,14 @@
 </template>
 
 <script setup lang="ts">
-import { Link } from "@/components";
-import { HDTicket } from "@/types/doctypes";
+import { Ticket } from "@/types";
 import { Dialog, createListResource, createResource, toast } from "frappe-ui";
 import { ref, watch } from "vue";
 import LucideMerge from "~icons/lucide/merge";
 import TriangleAlert from "~icons/lucide/triangle-alert";
 // interface P
 interface Props {
-  ticket: HDTicket;
+  ticket: Ticket;
 }
 
 interface E {
@@ -81,7 +80,7 @@ const emit = defineEmits<E>();
 const showDialog = defineModel<boolean>();
 
 interface Filter {
-  status_category: [string, string[] | string];
+  status: [string, string[] | string];
   is_merged: number;
   name: string[];
   customer?: any;
@@ -90,7 +89,7 @@ interface Filter {
 
 function getDefaultFilters() {
   const filters: Filter = {
-    status_category: ["in", ["Open", "Paused"]],
+    status: ["in", ["Open", "Replied"]],
     is_merged: 0,
     name: ["!=", props.ticket.name],
   };

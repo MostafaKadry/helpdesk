@@ -31,7 +31,7 @@
           class="flex items-center justify-between gap-2 cursor-pointer"
           @click="toggleEnabled"
         >
-          <Switch size="sm" v-model="slaData.enabled" />
+          <Switch size="sm" :model-value="slaData.enabled" />
           <span class="text-sm text-ink-gray-7 font-medium">Enabled</span>
         </div>
         <Button
@@ -229,13 +229,12 @@
           >Status details</span
         >
         <span class="text-p-sm text-ink-gray-6">
-          Set the default status assigned when a ticket is created, and the
-          status to apply when a ticket is reopened. If not specified, the
-          default status from HD Settings will be used.
+          The SLA status updates with ticket progress—fulfilled when conditions
+          are met, paused when awaiting external action.
         </span>
       </div>
       <div class="mt-5">
-        <SlaStatusList />
+        <SlaStatusList :statusList="slaData.statuses" />
       </div>
     </div>
     <hr class="my-8" />
@@ -304,10 +303,26 @@ const getSlaData = createResource({
     docname: slaActiveScreen.value.data?.name,
   },
   onSuccess(data) {
+    const fulfilledOn =
+      data.sla_fulfilled_on?.map((item) => {
+        return {
+          ...item,
+          sla_behavior: "Fulfilled",
+        };
+      }) || [];
+    const pauseOn =
+      data.pause_sla_on?.map((item) => {
+        return {
+          ...item,
+          sla_behavior: "Paused",
+        };
+      }) || [];
+
     const condition_json = JSON.parse(data.condition_json || "[]");
 
     const newData = {
       ...data,
+      statuses: [...pauseOn, ...fulfilledOn],
       loading: false,
       condition_json: condition_json,
     };
@@ -390,17 +405,17 @@ const saveSla = () => {
 };
 
 const createSla = () => {
-  const defaultTicketStatus = slaData.value.default_ticket_status
-    ? slaData.value.default_ticket_status?.value
-    : null;
-  const ticketReopenStatus = slaData.value.reopen_ticket_status
-    ? slaData.value.reopen_ticket_status?.value
-    : null;
+  const fulfilledOn = slaData.value.statuses.filter(
+    (status) => status.sla_behavior === "Fulfilled"
+  );
+  const pauseOn = slaData.value.statuses.filter(
+    (status) => status.sla_behavior === "Paused"
+  );
   slaPolicyList.insert.submit(
     {
       ...slaData.value,
-      default_ticket_status: defaultTicketStatus,
-      ticket_reopen_status: ticketReopenStatus,
+      sla_fulfilled_on: fulfilledOn,
+      pause_sla_on: pauseOn,
       condition: convertToConditions({
         conditions: slaData.value.condition_json,
         fieldPrefix: "doc",
@@ -422,18 +437,19 @@ const createSla = () => {
 };
 
 const updateSla = () => {
-  const defaultTicketStatus = slaData.value.default_ticket_status
-    ? slaData.value.default_ticket_status?.value
-    : null;
-  const ticketReopenStatus = slaData.value.reopen_ticket_status
-    ? slaData.value.reopen_ticket_status?.value
-    : null;
+  const fulfilledOn = slaData.value.statuses.filter(
+    (status) => status.sla_behavior === "Fulfilled"
+  );
+  const pauseOn = slaData.value.statuses.filter(
+    (status) => status.sla_behavior === "Paused"
+  );
+
   slaPolicyList.setValue.submit(
     {
       ...slaData.value,
       name: slaActiveScreen.value.data.name,
-      default_ticket_status: defaultTicketStatus,
-      ticket_reopen_status: ticketReopenStatus,
+      sla_fulfilled_on: fulfilledOn,
+      pause_sla_on: pauseOn,
       condition: useNewUI.value
         ? convertToConditions({
             conditions: slaData.value.condition_json,
@@ -495,6 +511,7 @@ const beforeUnloadHandler = (event) => {
   event.preventDefault();
   event.returnValue = true;
 };
+
 onMounted(() => {
   addEventListener("beforeunload", beforeUnloadHandler);
 });

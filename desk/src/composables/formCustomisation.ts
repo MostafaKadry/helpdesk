@@ -1,8 +1,7 @@
 import { Field } from "@/types";
 
 export async function setupCustomizations(doc, obj) {
-  // Supporting old format, will have to refactor later
-  let data = doc.data ?? doc;
+  let data = doc?.data;
   if (!data) return;
   if (!data._form_script) return [];
   let actions = [];
@@ -94,13 +93,9 @@ export function parseField(field, doc) {
         evaluateDependsOnValue(field.mandatory_depends_on, doc)),
     filters: field.link_filters && JSON.parse(field.link_filters),
     disabled: field.disabled,
-    readonly:
-      field.readonly ||
-      (field.read_only_depends_on &&
-        evaluateDependsOnValue(field.read_only_depends_on, doc)),
   };
 }
-export function evaluateDependsOnValue(expression, doc) {
+function evaluateDependsOnValue(expression, doc) {
   if (!expression) return true;
   let out = null;
   if (expression.substr(0, 5) == "eval:") {

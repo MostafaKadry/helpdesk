@@ -55,7 +55,7 @@
 
         <div class="break-words text-base text-gray-800">
           <Tooltip :text="dayjs(data.value).long()">
-            <Badge :label="data.label" :theme="data.theme" variant="subtle" />
+            <Badge :label="data.label" :theme="data.theme" variant="outline" />
           </Tooltip>
         </div>
       </div>
@@ -161,10 +161,15 @@ function resolutionData() {
       )}`,
       color: "orange",
     };
-  } else if (ticket.data.agreement_status === "Fulfilled") {
+  } else if (
+    dayjs(ticket.data.resolution_date).isBefore(ticket.data.resolution_by)
+  ) {
     resolution = {
       label: `Fulfilled in ${formatTime(
-        dayjs(ticket.data.resolution_time, "s")
+        dayjs(ticket.data.resolution_date).diff(
+          dayjs(ticket.data.creation),
+          "s"
+        )
       )}`,
       color: "green",
     };
@@ -184,7 +189,7 @@ const ticketBasicInfo = computed(() => [
   },
   {
     label: "Status",
-    value: ticket.data.status,
+    value: transformStatus(ticket.data.status),
     bold: true,
   },
 ]);
@@ -217,6 +222,14 @@ const ticketAdditionalInfo = computed(() => {
 
   return [...fields, ...custom_fields];
 });
+function transformStatus(status: string) {
+  switch (status) {
+    case "Replied":
+      return "Awaiting reply";
+    default:
+      return status;
+  }
+}
 </script>
 
 <style scoped></style>

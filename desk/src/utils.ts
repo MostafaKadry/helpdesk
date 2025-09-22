@@ -44,7 +44,7 @@ export function validateEmailWithZod(email: string) {
   return success;
 }
 
-export function dateFormat(date, format?: string) {
+export function dateFormat(date, format) {
   const _format = format || "DD-MM-YYYY HH:mm:ss";
   return useDateFormat(date, _format).value;
 }
@@ -80,11 +80,7 @@ export function formatTime(seconds) {
   }
 
   formattedTime += `${
-    remainingSeconds >= 10
-      ? remainingSeconds
-      : remainingSeconds > 1
-      ? "0" + remainingSeconds
-      : "0"
+    remainingSeconds >= 10 ? remainingSeconds : "0" + remainingSeconds
   }s`;
 
   return formattedTime.trim();
@@ -437,6 +433,80 @@ export const convertToConditions = ({
   return parts.join(" ");
 };
 
+export async function removeAttachmentFromServer(attachment: string) {
+  await call("frappe.client.delete", {
+    doctype: "File",
+    name: attachment,
+  });
+}
+
+function getParentChildField(name: string) {
+  let [_, parent, child] = name.split("-");
+  return [parent, child];
+}
+
+export function getFieldDependencyLabel(name: string) {
+  const { getField } = getMeta("HD Ticket");
+  let [parent, child] = getParentChildField(name);
+  parent = getField(parent)?.label || parent;
+  child = getField(child)?.label || child;
+  return `${parent} → ${child}`;
+}
+export function ConfirmDelete({ isConfirmingDelete, onConfirmDelete }) {
+  return [
+    {
+      label: "Delete",
+      component: (props) =>
+        TemplateOption({
+          option: "Delete",
+          icon: "trash-2",
+          active: props.active,
+          variant: "grey",
+          onClick: (event) => {
+            event.preventDefault();
+            isConfirmingDelete.value = true;
+          },
+        }),
+      condition: () => !isConfirmingDelete.value,
+    },
+    {
+      label: "Confirm Delete",
+      component: (props) =>
+        TemplateOption({
+          option: "Confirm Delete",
+          icon: "trash-2",
+          active: props.active,
+          variant: "danger",
+          onClick: () => {
+            onConfirmDelete();
+            // Reset state after confirming
+            isConfirmingDelete.value = false;
+          },
+        }),
+      condition: () => isConfirmingDelete.value,
+    },
+  ];
+}
+
+/**
+ * Format a date according to the user's system settings
+ * @param {Date|string} date - Date object or ISO date string
+ * @returns {string} Formatted date string in the user's locale and preferences
+ */
+export function getFormat(date) {
+  if (!date) return "";
+
+  const dateObj = date instanceof Date ? date : new Date(date);
+  if (isNaN(dateObj.getTime())) return "";
+
+  // Use the browser's default locale and options
+  return new Intl.DateTimeFormat(undefined, {
+    year: "numeric",
+    month: "numeric",
+    day: "numeric",
+  }).format(dateObj);
+}
+
 export function validateConditions(conditions: any[]): boolean {
   if (!Array.isArray(conditions)) return false;
 
@@ -478,100 +548,4 @@ export function validateConditions(conditions: any[]): boolean {
   }
 
   return conditions.length > 0;
-}
-
-export async function removeAttachmentFromServer(attachment: string) {
-  await call("frappe.client.delete", {
-    doctype: "File",
-    name: attachment,
-  });
-}
-
-function getParentChildField(name: string) {
-  let [_, parent, child] = name.split("-");
-  return [parent, child];
-}
-
-export function getFieldDependencyLabel(name: string) {
-  const { getField } = getMeta("HD Ticket");
-  let [parent, child] = getParentChildField(name);
-  parent = getField(parent)?.label || parent;
-  child = getField(child)?.label || child;
-  return `${parent} → ${child}`;
-}
-
-/**
- * @param {Object} config - Configuration object
- * @param {Ref<boolean>} config.isConfirmingDelete - Ref to track confirmation state
- * @param {Function} config.onConfirmDelete - Callback when delete is confirmed
- * @returns {Array} Array of option objects for use in dropdowns
- */
-export function ConfirmDelete({ isConfirmingDelete, onConfirmDelete }) {
-  return [
-    {
-      label: "Delete",
-      component: (props) =>
-        TemplateOption({
-          option: "Delete",
-          icon: "trash-2",
-          active: props.active,
-          variant: "grey",
-          onClick: (event) => {
-            event.preventDefault();
-            isConfirmingDelete.value = true;
-          },
-        }),
-      condition: () => !isConfirmingDelete.value,
-    },
-    {
-      label: "Confirm Delete",
-      component: (props) =>
-        TemplateOption({
-          option: "Confirm Delete",
-          icon: "trash-2",
-          active: props.active,
-          variant: "danger",
-          onClick: () => {
-            onConfirmDelete();
-            // Reset state after confirming
-            isConfirmingDelete.value = false;
-          },
-        }),
-      condition: () => isConfirmingDelete.value,
-    },
-  ];
-}
-
-export function getRandom(len = 4) {
-  let text = "";
-  const possible = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
-
-  Array.from({ length: len }).forEach(() => {
-    text += possible.charAt(Math.floor(Math.random() * possible.length));
-  });
-
-  return text;
-}
-
-export function parseColor(color: string): string {
-  color = color.toLowerCase();
-  let textColor = `!text-${color}-600`;
-  if (color == "black") {
-    textColor = "!text-ink-gray-9";
-  } else if (["gray", "green"].includes(color)) {
-    textColor = `!text-${color}-700`;
-  }
-
-  return textColor;
-}
-
-export function isElementInViewport(el: HTMLElement) {
-  if (!el) return false;
-  const rect = el.getBoundingClientRect();
-  return (
-    rect.top >= 0 &&
-    rect.left >= 0 &&
-    rect.bottom <= window.innerHeight &&
-    rect.right <= window.innerWidth
-  );
 }

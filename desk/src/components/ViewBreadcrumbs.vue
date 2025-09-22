@@ -34,9 +34,10 @@
           </template>
         </Button>
       </template>
-      <template #item="{ item }">
+      <template #item="{ item, active }">
         <button
-          class="group flex text-ink-gray-6 gap-4 h-7 w-full justify-between items-center rounded px-2 text-base hover:bg-surface-gray-3"
+          class="group flex text-ink-gray-6 gap-4 h-7 w-full justify-between items-center rounded px-2 text-base"
+          :class="{ 'bg-surface-gray-3': active }"
           @click="item.onClick"
         >
           <div class="flex items-center">
@@ -55,17 +56,19 @@
               {{ item.label }}
             </span>
           </div>
-          <div
-            v-if="item.name"
-            class="flex flex-row-reverse gap-2 items-center min-w-11"
-          >
-            <Dropdown placement="right-start" :options="dropdownActions(item)">
-              <template #default>
+          <div class="flex flex-row-reverse gap-2 items-center min-w-11">
+            <Dropdown
+              v-if="item.name"
+              :class="active ? 'block' : 'hidden'"
+              placement="right-start"
+              :options="dropdownActions(item)"
+            >
+              <template #default="{ togglePopover }">
                 <Button
                   variant="ghost"
-                  class="group-hover:!size-5 !size-0 group-hover:opacity-100 opacity-0 group-hover:ml-0 -ml-2"
+                  class="!size-5"
                   icon="more-horizontal"
-                  @click.stop
+                  @click.stop="togglePopover()"
                 />
               </template>
             </Dropdown>
@@ -82,9 +85,9 @@
 </template>
 
 <script setup>
+import Dropdown from "@/components/frappe-ui/Dropdown.vue";
 import { useScreenSize } from "@/composables/screen";
 import { Icon } from "@iconify/vue";
-import { Dropdown } from "frappe-ui";
 import { useRoute } from "vue-router";
 
 const props = defineProps({

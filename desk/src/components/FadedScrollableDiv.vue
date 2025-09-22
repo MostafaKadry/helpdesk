@@ -8,7 +8,7 @@
   </div>
 </template>
 <script setup lang="ts">
-import { computed, onMounted, ref } from "vue";
+import { ref, computed, onMounted } from "vue";
 
 const props = defineProps({
   maskLength: {

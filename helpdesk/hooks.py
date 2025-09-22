@@ -6,7 +6,6 @@ app_icon = "octicon octicon-file-directory"
 app_color = "grey"
 app_email = "hello@frappe.io"
 app_license = "AGPLv3"
-required_apps = ["telephony"]
 
 add_to_apps_screen = [
     {
@@ -41,14 +40,6 @@ website_route_rules = [
         "to_route": "helpdesk",
     },
 ]
-
-user_invitation = {
-    "allowed_roles": {
-        "Agent Manager": ["Agent", "Agent Manager"],
-        "System Manager": ["Agent", "Agent Manager", "System Manager"],
-    },
-    "after_accept": "helpdesk.helpdesk.hooks.user_invitation.after_accept",
-}
 
 doc_events = {
     "Contact": {

@@ -31,7 +31,7 @@ export const useUserStore = defineStore("user", () => {
 
   function getUser(email) {
     if (!email || email === "sessionUser") {
-      email = window.session_user;
+      email = auth.username;
     }
     if (!usersByName[email]) {
       usersByName[email] = {

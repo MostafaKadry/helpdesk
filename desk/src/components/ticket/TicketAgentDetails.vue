@@ -95,7 +95,7 @@ const resolutionBadge = computed(() => {
     clearInterval(resolutionInterval);
   }
   if (
-    props.ticket.status_category === "Paused" &&
+    props.ticket.status === "Replied" &&
     props.ticket.on_hold_since &&
     dayjs(props.ticket.resolution_by).isAfter(dayjs(props.ticket.on_hold_since))
   ) {
@@ -117,10 +117,15 @@ const resolutionBadge = computed(() => {
       label: `Due in ${formatTime(resolutionSeconds.value)}`,
       color: "orange",
     };
-  } else if (props.ticket.agreement_status === "Fulfilled") {
+  } else if (
+    dayjs(props.ticket.resolution_date).isBefore(props.ticket.resolution_by)
+  ) {
     resolution = {
       label: `Fulfilled in ${formatTime(
-        dayjs(props.ticket.resolution_time, "s")
+        dayjs(props.ticket.resolution_date).diff(
+          dayjs(props.ticket.creation),
+          "s"
+        )
       )}`,
       color: "green",
     };
@@ -146,7 +151,10 @@ function getCalculatedResolution() {
 const sections = computed(() => [
   {
     label: "First Response",
-    tooltipValue: dateFormat(props.ticket.response_by, dateTooltipFormat),
+    tooltipValue: dateFormat(
+      props.ticket.first_responded_on || props.ticket.response_by,
+      dateTooltipFormat
+    ),
     badgeText: firstResponseBadge.value.label,
     badgeColor: firstResponseBadge.value.color,
   },
@@ -167,9 +175,9 @@ const sections = computed(() => [
 
 // Watch for status changes and clear intervals
 watch(
-  () => props.ticket,
-  (ticket: any) => {
-    if (ticket.status_category !== "Open") {
+  () => props.ticket.status,
+  (newStatus: string) => {
+    if (newStatus !== "Open") {
       if (firstResponseInterval) {
         clearInterval(firstResponseInterval);
         firstResponseInterval = null;
@@ -185,7 +193,7 @@ watch(
 
 function handleFirstResponseInterval(time: string) {
   if (!time) return;
-  if (props.ticket.status_category !== "Open") {
+  if (props.ticket.status !== "Open") {
     return;
   }
   firstResponseSeconds.value = getTimeInSeconds(time);
@@ -200,7 +208,7 @@ function handleFirstResponseInterval(time: string) {
 
 function handleResolutionInterval(time: string) {
   if (!time) return;
-  if (props.ticket.status_category !== "Open") {
+  if (props.ticket.status !== "Open") {
     return;
   }
 

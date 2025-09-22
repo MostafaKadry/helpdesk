@@ -24,10 +24,10 @@
 </template>
 
 <script setup lang="ts">
-import { Autocomplete, Link } from "@/components";
-import { Field } from "@/types";
-import { createResource, FormControl } from "frappe-ui";
 import { computed, h } from "vue";
+import { Autocomplete, Link } from "@/components";
+import { createResource, FormControl } from "frappe-ui";
+import { Field } from "@/types";
 
 type Value = string | number | boolean;
 
@@ -52,7 +52,6 @@ const component = computed(() => {
   if (props.field.url_method) {
     return h(Autocomplete, {
       options: apiOptions.data,
-      size: "sm",
     });
   } else if (props.field.fieldtype === "Link" && props.field.options) {
     return h(Link, {
@@ -64,7 +63,6 @@ const component = computed(() => {
       options: props.field.options
         .split("\n")
         .map((o) => ({ label: o, value: o })),
-      size: "sm",
     });
   } else if (props.field.fieldtype === "Check") {
     return h(Autocomplete, {
@@ -78,7 +76,6 @@ const component = computed(() => {
           value: 0,
         },
       ],
-      size: "sm",
     });
   } else {
     return h(FormControl, {

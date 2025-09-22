@@ -77,9 +77,8 @@ export function useView(dt: string = null) {
       },
       auto: true,
       onSuccess: (d) => {
-        views.reload().then(() => {
-          successCB(d);
-        });
+        views.reload();
+        successCB(d);
       },
       onError: (e) => {
         console.log("error", e);
